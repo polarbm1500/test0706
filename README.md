@@ -153,7 +153,53 @@ python send_flex.py <ユーザーID> my_design.json "通知に表示するテキ
 | `400 Bad Request`(`Invalid user ID` など) | ユーザーIDが間違っています。`U` で始まるIDを指定してください |
 | `429 Too Many Requests` | 送信数の上限(無料プランの場合 月200通など)に達しています |
 
+## Heroku へのデプロイ(返事Bot / `reply_bot.py`)
+
+`reply_bot.py` の Webhook サーバーを、ngrok の代わりに Heroku 上で常時公開する手順です。
+
+### デプロイ用ファイル
+
+| ファイル | 役割 |
+|---|---|
+| `Procfile` | 起動コマンド。gunicorn で Flask アプリ(`reply_bot:app`)を起動する |
+| `.python-version` | 使用する Python のバージョン(`3.12`) |
+| `requirements.txt` | 本番用に `gunicorn` を追加済み |
+
+### 手順
+
+前提: [Heroku CLI](https://devcenter.heroku.com/articles/heroku-cli) をインストール済みで、`git` でコミット済みであること。
+
+```powershell
+# 1. ログイン
+heroku login
+
+# 2. アプリを作成(アプリ名は任意・全世界で一意)
+heroku create your-app-name
+
+# 3. 環境変数(チャネルアクセストークン・シークレット)を設定
+heroku config:set LINE_CHANNEL_ACCESS_TOKEN="発行したチャネルアクセストークン"
+heroku config:set LINE_CHANNEL_SECRET="チャネルシークレット"
+
+# 4. デプロイ(現在のブランチを Heroku に push)
+git push heroku main
+
+# 5. 起動確認(ログを表示)
+heroku logs --tail
+```
+
+### Webhook URL の設定
+
+デプロイが成功すると `https://your-app-name.herokuapp.com` で公開されます。
+LINE Developers コンソールの「**Messaging API設定**」→ Webhook URL に次を設定し、「Webhookの利用」をオンにします。
+
+```
+https://your-app-name.herokuapp.com/callback
+```
+
+> 💡 ローカルで試すときは ngrok(`ngrok http 5000`)、常時公開したいときは Heroku、と使い分けられます。
+
 ## 参考リンク
 
 - [LINE Messaging API リファレンス(プッシュメッセージ)](https://developers.line.biz/ja/reference/messaging-api/#send-push-message)
 - [LINE Developers コンソール](https://developers.line.biz/console/)
+- [Heroku Dev Center — Python アプリのデプロイ](https://devcenter.heroku.com/categories/python-support)
