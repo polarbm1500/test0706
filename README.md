@@ -143,6 +143,34 @@ python send_flex.py <ユーザーID> my_design.json "通知に表示するテキ
 
 > 💡 コピーするJSONは `{"type": "bubble", ...}` または `{"type": "carousel", ...}` で始まる部分です。シミュレーターの「View as JSON」が表示するものをそのまま保存すればOKです。
 
+#### JSONを環境変数から読み込む(Heroku 向け)
+
+Heroku などファイルを置きにくい環境では、JSONの中身を**環境変数に入れて**送れます。引数に `env` を指定すると環境変数 `FLEX_MESSAGE_JSON` を読み込みます。
+
+環境変数を設定する:
+
+```powershell
+# ローカル(PowerShell)。ファイルの中身をそのまま変数に入れる
+$env:FLEX_MESSAGE_JSON = Get-Content sunny_weather.json -Raw
+```
+
+```bash
+# Heroku。ファイルの中身を環境変数として登録する
+heroku config:set FLEX_MESSAGE_JSON="$(cat sunny_weather.json)"
+```
+
+送信する:
+
+```powershell
+python send_flex.py <ユーザーID> env "明日の天気予報"
+```
+
+別の変数名を使いたい場合は `env:変数名` の形で指定します:
+
+```powershell
+python send_flex.py <ユーザーID> env:WEATHER_FLEX "明日の天気予報"
+```
+
 ## トラブルシューティング
 
 | エラー | 原因と対処 |

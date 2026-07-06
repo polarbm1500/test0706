@@ -12,6 +12,12 @@ Flex Message は JSON でレイアウトを自由に組み立てられるリッ�
     # Flex Message Simulator で作った JSON ファイルを送る
     python send_flex.py <ユーザーID> <デザイン.json> [通知用テキスト]
 
+    # 環境変数に入れた JSON を送る(Heroku などファイルを置きにくい環境向け)
+    #   $env:FLEX_MESSAGE_JSON = '{"type":"bubble", ...}'
+    python send_flex.py <ユーザーID> env [通知用テキスト]
+    # 変数名を指定したい場合は env:変数名
+    python send_flex.py <ユーザーID> env:WEATHER_FLEX [通知用テキスト]
+
 Flex Message Simulator(プレビューを見ながらデザインできる公式ツール):
     https://developers.line.biz/flex-simulator/
 """
@@ -87,6 +93,23 @@ def load_flex_from_file(json_path: str) -> dict:
         return json.load(f)
 
 
+def load_flex_from_env(env_name: str = "FLEX_MESSAGE_JSON") -> dict:
+    """環境変数に入れた Flex Message の JSON 文字列を読み込む。
+
+    Heroku などファイルを置きにくい環境向け。JSON の中身をまるごと
+    環境変数に入れておく。
+
+        heroku config:set FLEX_MESSAGE_JSON='{"type":"bubble", ...}'
+    """
+    raw = os.environ.get(env_name)
+    if not raw:
+        raise RuntimeError(f"環境変数 {env_name} が設定されていません")
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError as e:
+        raise RuntimeError(f"環境変数 {env_name} の JSON が不正です: {e}")
+
+
 def send_flex_message(user_id: str, contents: dict, alt_text: str) -> None:
     """指定したユーザーに Flex Message をプッシュ送信する。
 
@@ -127,13 +150,21 @@ def main() -> None:
         print("使い方:")
         print("  組み込みカード : python send_flex.py <ユーザーID> [タイトル] [本文]")
         print("  JSONファイル   : python send_flex.py <ユーザーID> <デザイン.json> [通知用テキスト]")
+        print("  環境変数のJSON : python send_flex.py <ユーザーID> env[:変数名] [通知用テキスト]")
         sys.exit(1)
 
     user_id = sys.argv[1]
+    second = sys.argv[2] if len(sys.argv) > 2 else None
 
-    # 2番目の引数が .json で終わるならファイルとして読み込む
-    if len(sys.argv) > 2 and sys.argv[2].lower().endswith(".json"):
-        contents = load_flex_from_file(sys.argv[2])
+    # 2番目の引数の種類で JSON の読み込み元を切り替える
+    if second and second.lower().endswith(".json"):
+        # JSONファイルから読み込む
+        contents = load_flex_from_file(second)
+        alt_text = sys.argv[3] if len(sys.argv) > 3 else "メッセージが届いています"
+    elif second and (second == "env" or second.startswith("env:")):
+        # 環境変数から読み込む(Heroku 向け)。"env:変数名" で変数名を指定できる
+        env_name = second.split(":", 1)[1] if ":" in second else "FLEX_MESSAGE_JSON"
+        contents = load_flex_from_env(env_name)
         alt_text = sys.argv[3] if len(sys.argv) > 3 else "メッセージが届いています"
     else:
         title = sys.argv[2] if len(sys.argv) > 2 else "Flex Message のデモ"
