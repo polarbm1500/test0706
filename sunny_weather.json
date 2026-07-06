@@ -1,0 +1,53 @@
+{
+  "type": "bubble",
+  "hero": {
+    "type": "image",
+    "url": "https://images.unsplash.com/photo-1601297183305-6df142704ea2?w=800&q=80",
+    "size": "full",
+    "aspectRatio": "20:13",
+    "aspectMode": "cover"
+  },
+  "body": {
+    "type": "box",
+    "layout": "vertical",
+    "spacing": "md",
+    "contents": [
+      {
+        "type": "text",
+        "text": "明日の天気予報",
+        "size": "sm",
+        "color": "#888888"
+      },
+      {
+        "type": "text",
+        "text": "晴れ ☀️",
+        "weight": "bold",
+        "size": "xxl",
+        "color": "#f59f00"
+      },
+      {
+        "type": "text",
+        "text": "明日の天気予報は晴れです。絶好のおでかけ日和になりそうです!",
+        "size": "sm",
+        "color": "#666666",
+        "wrap": true
+      }
+    ]
+  },
+  "footer": {
+    "type": "box",
+    "layout": "vertical",
+    "contents": [
+      {
+        "type": "button",
+        "style": "primary",
+        "color": "#f59f00",
+        "action": {
+          "type": "uri",
+          "label": "詳しい天気を見る",
+          "uri": "https://tenki.jp/"
+        }
+      }
+    ]
+  }
+}
